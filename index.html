@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ARYO TAMAS | تماس صوتی</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Vazirmatn Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --orange-primary: #ff6b00;
+      --orange-light: #ff9a44;
+      --orange-soft: #fff0e5;
+      --glass-bg: rgba(255, 255, 255, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.65);
+      --glass-shadow: 0 20px 40px -15px rgba(255, 107, 0, 0.18), 0 8px 16px -8px rgba(0, 0, 0, 0.06);
+    }
+
+    * {
+      font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(145deg, #fff5ec 0%, #ffe3cc 35%, #ff8c38 100%);
+      color: #2c1a0e;
+    }
+
+    /* Animated Ambient Background Blobs */
+    .bg-blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(60px);
+      z-index: 0;
+      opacity: 0.65;
+      pointer-events: none;
+      animation: floatBlob 12s infinite alternate ease-in-out;
+    }
+    .blob-1 {
+      width: 75vw;
+      height: 75vw;
+      background: #ff6b00;
+      top: -20vw;
+      right: -20vw;
+    }
+    .blob-2 {
+      width: 65vw;
+      height: 65vw;
+      background: #ffffff;
+      bottom: -15vw;
+      left: -15vw;
+      animation-delay: -6s;
+    }
+    .blob-3 {
+      width: 45vw;
+      height: 45vw;
+      background: #ffb366;
+      top: 40%;
+      left: 20%;
+      animation-duration: 16s;
+    }
+
+    @keyframes floatBlob {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-20px, 30px) scale(1.1); }
+    }
+
+    /* Glassmorphism Classes */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      border-radius: 26px;
+    }
+
+    .glass-btn {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 8px 20px rgba(255, 107, 0, 0.12);
+      border-radius: 22px;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .glass-btn:active {
+      transform: scale(0.95);
+    }
+
+    .orange-btn {
+      background: linear-gradient(135deg, #ff7e1d 0%, #ff5500 100%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 12px 24px -6px rgba(255, 85, 0, 0.45);
+      border-radius: 22px;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .orange-btn:active {
+      transform: scale(0.96);
+      box-shadow: 0 6px 14px -4px rgba(255, 85, 0, 0.45);
+    }
+
+    .glass-input {
+      background: rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 107, 0, 0.22);
+      border-radius: 20px;
+      transition: all 0.2s ease;
+    }
+    .glass-input:focus-within {
+      background: rgba(255, 255, 255, 0.92);
+      border-color: #ff6b00;
+      box-shadow: 0 0 0 4px rgba(255, 107, 0, 0.15);
+    }
+
+    /* Pulse Animations */
+    @keyframes pulseRing {
+      0% { transform: scale(0.88); opacity: 0.7; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+    .pulse-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3px solid #ff6b00;
+      animation: pulseRing 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    .pulse-ring-delay {
+      animation-delay: 0.9s;
+    }
+
+    /* Splash Screen Transition */
+    #splash-screen {
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+    #splash-screen.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Screen Transitions */
+    .overlay-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: rgba(255, 240, 229, 0.85);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+    }
+    .hidden-el {
+      display: none !important;
+    }
+
+    /* Custom Scrollbar hide */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Smooth Responsive Sizing */
+    .app-container {
+      width: 100%;
+      max-width: 440px;
+      height: 100dvh;
+      margin: 0 auto;
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      padding: clamp(14px, 4vw, 22px);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Animated Background Blobs -->
+  <div class="bg-blob blob-1"></div>
+  <div class="bg-blob blob-2"></div>
+  <div class="bg-blob blob-3"></div>
+
+  <!-- Hidden Audio Element for Remote Stream -->
+  <audio id="remote-audio" autoplay playsinline></audio>
+
+  <!-- 1. SPLASH SCREEN -->
+  <div id="splash-screen" class="fixed inset-0 z-[90] flex flex-col items-center justify-center bg-gradient-to-br from-[#ff7b1c] via-[#ff6000] to-[#ff9843] text-white px-6">
+    <div class="relative flex items-center justify-center w-28 h-28 mb-6">
+      <div class="absolute inset-0 rounded-[32px] bg-white/25 backdrop-blur-md animate-ping opacity-40"></div>
+      <div class="relative w-24 h-24 rounded-[28px] bg-white/95 shadow-2xl flex items-center justify-center">
+        <!-- Phone / Wave Logo SVG -->
+        <svg class="w-12 h-12 text-[#ff6000]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+        </svg>
+      </div>
+    </div>
+    <h1 class="text-3xl font-black tracking-widest drop-shadow-md">ARYO TAMAS</h1>
+    <p class="mt-2 text-sm font-medium text-white/90">تماس صوتی امن، سریع و شفاف</p>
+    <div class="mt-10 w-36 h-1.5 bg-white/30 rounded-full overflow-hidden">
+      <div class="h-full bg-white rounded-full animate-[pulse_1.2s_ease-in-out_infinite] w-2/3"></div>
+    </div>
+  </div>
+
+  <!-- 2. OFFLINE WARNING OVERLAY -->
+  <div id="offline-overlay" class="overlay-screen hidden-el z-[120]">
+    <div class="glass-card w-full max-w-sm p-8 text-center">
+      <div class="w-20 h-20 mx-auto mb-5 rounded-full bg-orange-100 flex items-center justify-center border border-orange-200 shadow-inner">
+        <svg class="w-10 h-10 text-[#ff5500]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="1" y1="1" x2="23" y2="23"></line>
+          <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path>
+          <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"></path>
+          <path d="M10.71 5.05A16 16 0 0 1 22.58 9"></path>
+          <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"></path>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+          <line x1="12" y1="20" x2="12.01" y2="20"></line>
+        </svg>
+      </div>
+      <h2 class="text-xl font-extrabold text-[#2c1a0e] mb-2">اینترنت قطع است!</h2>
+      <p class="text-sm text-[#6b4d37] leading-relaxed mb-6">
+        برای استفاده از <strong>ARYO TAMAS</strong> و برقراری تماس صوتی، لطفاً اتصال اینترنت خود را بررسی کنید.
+      </p>
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-orange-50 border border-orange-200 text-xs font-semibold text-[#ff5500]">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#ff5500] animate-ping"></span>
+        در انتظار اتصال مجدد...
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. LANDSCAPE / ROTATION WARNING OVERLAY -->
+  <div id="landscape-overlay" class="overlay-screen hidden-el z-[115]">
+    <div class="glass-card w-full max-w-sm p-8 text-center">
+      <div class="w-20 h-20 mx-auto mb-5 rounded-full bg-orange-100 flex items-center justify-center border border-orange-200">
+        <svg class="w-10 h-10 text-[#ff5500] animate-bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+          <line x1="12" y1="18" x2="12.01" y2="18"></line>
+        </svg>
+      </div>
+      <h2 class="text-xl font-extrabold text-[#2c1a0e] mb-2">گوشی را عمودی نگه دارید</h2>
+      <p class="text-sm text-[#6b4d37] leading-relaxed">
+        برنامه <strong>ARYO TAMAS</strong> تنها در حالت عمودی (Portrait) قابل استفاده است. لطفاً صفحه نمایش خود را بچرخانید.
+      </p>
+    </div>
+  </div>
+
+  <!-- MAIN APP CONTAINER -->
+  <div class="app-container">
+    
+    <!-- Header -->
+    <header class="glass-card px-5 py-3.5 flex items-center justify-between mb-4 shrink-0">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#ff7e1d] to-[#ff5500] flex items-center justify-center shadow-md">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base font-black tracking-wide text-[#2c1a0e] leading-none">ARYO TAMAS</h1>
+          <span class="text-[11px] font-medium text-[#ff6000]">تماس صوتی رایگان</span>
+        </div>
+      </div>
+      <!-- Connection Status Badge -->
+      <div id="status-badge" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/70 border border-white text-[11px] font-bold text-emerald-600 shadow-sm">
+        <span id="status-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span id="status-text">آنلاین</span>
+      </div>
+    </header>
+
+    <!-- Main Content Area (Scrollable if very small screen) -->
+    <main class="flex-1 flex flex-col justify-center gap-4 overflow-y-auto no-scrollbar pb-2">
+      
+      <!-- My Permanent ID Card -->
+      <section class="glass-card p-5 text-center relative overflow-hidden">
+        <p class="text-xs font-semibold text-[#7a5a43] mb-1.5">شناسه دائمی شما (ثابت و یکتا)</p>
+        <div class="flex items-center justify-center gap-2 my-2">
+          <div id="my-id-display" dir="ltr" class="text-2xl sm:text-3xl font-black tracking-wider text-[#ff5500] select-all">
+            در حال دریافت...
+          </div>
+        </div>
+        <button id="copy-id-btn" class="glass-btn mt-2 px-5 py-2.5 inline-flex items-center gap-2 text-xs font-bold text-[#ff5500]">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          کپی کردن شناسه من
+        </button>
+      </section>
+
+      <!-- Dialer / Call Input Card -->
+      <section class="glass-card p-5 flex flex-col gap-4">
+        <div class="text-center">
+          <h2 class="text-sm font-bold text-[#2c1a0e]">برقراری تماس صوتی جدید</h2>
+          <p class="text-[11px] text-[#7a5a43] mt-0.5">فقط عدد شناسه مخاطب یا کل شناسه aryo را وارد کنید</p>
+        </div>
+
+        <div class="glass-input flex items-center px-3 py-2" dir="ltr">
+          <span class="px-3 py-2 rounded-xl bg-orange-100/90 text-[#ff5500] font-extrabold text-sm select-none">aryo</span>
+          <input
+            id="target-id-input"
+            type="text"
+            inputmode="numeric"
+            placeholder="مثلاً 48291"
+            class="w-full bg-transparent outline-none px-3 py-1.5 text-lg font-bold text-[#2c1a0e] placeholder:text-[#b5947d] placeholder:font-normal placeholder:text-sm"
+          />
+        </div>
+
+        <button id="call-btn" class="orange-btn w-full py-4 flex items-center justify-center gap-2.5 text-base font-extrabold">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+          </svg>
+          شروع تماس صوتی
+        </button>
+
+        <!-- Small Tip / Feedback -->
+        <p class="text-[11px] text-center text-[#8a6a53] leading-relaxed">
+          مکالمه مستقیم (P2P) با فناوری WebRTC و سرورهای کمکی پایدار
+        </p>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-2 text-[11px] font-medium text-white/90 drop-shadow-sm shrink-0">
+      ARYO TAMAS • نسخه ۱.۰ (مناسب برای کروم موبایل)
+    </footer>
+  </div>
+
+  <!-- 4. INCOMING CALL MODAL -->
+  <div id="incoming-modal" class="overlay-screen hidden-el z-[105]">
+    <div class="glass-card w-full max-w-sm p-8 text-center">
+      <div class="relative w-24 h-24 mx-auto mb-6 flex items-center justify-center">
+        <div class="pulse-ring"></div>
+        <div class="pulse-ring pulse-ring-delay"></div>
+        <div class="relative w-20 h-20 rounded-full bg-gradient-to-br from-[#ff7e1d] to-[#ff5500] flex items-center justify-center shadow-lg">
+          <svg class="w-9 h-9 text-white animate-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+          </svg>
+        </div>
+      </div>
+      <p class="text-xs font-bold text-[#ff6000] mb-1">تماس ورودی صوتی...</p>
+      <h2 id="incoming-caller-id" dir="ltr" class="text-2xl font-black text-[#2c1a0e] mb-8">aryo00000</h2>
+      
+      <div class="grid grid-cols-2 gap-4">
+        <button id="reject-call-btn" class="py-3.5 rounded-2xl bg-red-500 hover:bg-red-600 text-white font-bold text-sm shadow-lg shadow-red-500/30 active:scale-95 transition">
+          رد تماس
+        </button>
+        <button id="answer-call-btn" class="py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow-lg shadow-emerald-500/30 active:scale-95 transition">
+          پاسخ دادن
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. ACTIVE CALL MODAL -->
+  <div id="active-call-modal" class="overlay-screen hidden-el z-[106]">
+    <div class="glass-card w-full max-w-sm p-8 text-center flex flex-col items-center">
+      <p id="call-state-label" class="text-xs font-bold px-3.5 py-1 rounded-full bg-orange-100 text-[#ff5500] mb-6">
+        در حال برقراری تماس...
+      </p>
+
+      <div class="relative w-28 h-28 mb-6 flex items-center justify-center">
+        <div id="active-pulse-1" class="pulse-ring"></div>
+        <div id="active-pulse-2" class="pulse-ring pulse-ring-delay"></div>
+        <div class="relative w-24 h-24 rounded-full bg-gradient-to-br from-[#ff882e] to-[#ff5500] flex items-center justify-center shadow-xl">
+          <svg class="w-11 h-11 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </div>
+      </div>
+
+      <h2 id="active-peer-id" dir="ltr" class="text-2xl font-black text-[#2c1a0e]">aryo00000</h2>
+      <div id="call-timer" dir="ltr" class="mt-2 text-lg font-bold text-[#7a5a43] tracking-widest">00:00</div>
+
+      <!-- Controls -->
+      <div class="flex items-center justify-center gap-5 mt-8 w-full">
+        <button id="mute-btn" class="glass-btn w-14 h-14 flex items-center justify-center text-[#2c1a0e]" title="قطع/وصل میکروفون">
+          <svg id="mic-on-icon" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="23"></line>
+            <line x1="8" y1="23" x2="16" y2="23"></line>
+          </svg>
+          <svg id="mic-off-icon" class="w-6 h-6 text-red-500 hidden-el" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="1" y1="1" x2="23" y2="23"></line>
+            <path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"></path>
+            <path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"></path>
+            <line x1="12" y1="19" x2="12" y2="23"></line>
+            <line x1="8" y1="23" x2="16" y2="23"></line>
+          </svg>
+        </button>
+
+        <button id="end-call-btn" class="w-16 h-16 rounded-full bg-red-500 hover:bg-red-600 text-white flex items-center justify-center shadow-xl shadow-red-500/40 active:scale-95 transition" title="پایان تماس">
+          <svg class="w-7 h-7 rotate-[135deg]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[150] px-5 py-3 rounded-2xl bg-[#2c1a0e]/90 backdrop-blur-md text-white text-xs font-bold shadow-xl transition-all duration-300 opacity-0 pointer-events-none translate-y-4">
+    پیام
+  </div>
+
+  <!-- Firebase + WebRTC App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, deleteDoc,
+      collection, addDoc, onSnapshot, query
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Environment Firebase Globals
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'aryo-tamas-app';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let myAryoId = null;
+
+    // WebRTC State
+    let peerConnection = null;
+    let localStream = null;
+    let activeCallDocId = null;
+    let activeCallUnsub = null;
+    let iceCandidatesUnsub = null;
+    let incomingCallsUnsub = null;
+    let currentIncomingCall = null;
+    let isMuted = false;
+    let callTimerInterval = null;
+    let callSeconds = 0;
+
+    // Free STUN Servers (reliable for Iran & global Chrome)
+    const rtcConfig = {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun.cloudflare.com:3478' }
+      ]
+    };
+
+    // DOM Elements
+    const splashScreen = document.getElementById('splash-screen');
+    const offlineOverlay = document.getElementById('offline-overlay');
+    const landscapeOverlay = document.getElementById('landscape-overlay');
+    const myIdDisplay = document.getElementById('my-id-display');
+    const copyIdBtn = document.getElementById('copy-id-btn');
+    const targetIdInput = document.getElementById('target-id-input');
+    const callBtn = document.getElementById('call-btn');
+    const incomingModal = document.getElementById('incoming-modal');
+    const incomingCallerIdEl = document.getElementById('incoming-caller-id');
+    const answerCallBtn = document.getElementById('answer-call-btn');
+    const rejectCallBtn = document.getElementById('reject-call-btn');
+    const activeCallModal = document.getElementById('active-call-modal');
+    const activePeerIdEl = document.getElementById('active-peer-id');
+    const callStateLabel = document.getElementById('call-state-label');
+    const callTimerEl = document.getElementById('call-timer');
+    const muteBtn = document.getElementById('mute-btn');
+    const micOnIcon = document.getElementById('mic-on-icon');
+    const micOffIcon = document.getElementById('mic-off-icon');
+    const endCallBtn = document.getElementById('end-call-btn');
+    const remoteAudio = document.getElementById('remote-audio');
+    const toastEl = document.getElementById('toast');
+    const statusDot = document.getElementById('status-dot');
+    const statusText = document.getElementById('status-text');
+
+    // Toast Helper
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('opacity-0', 'translate-y-4');
+      toastEl.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('opacity-0', 'translate-y-4');
+        toastEl.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    // Web Audio API Synthesized Ringtone & Dial Tone (no external audio files needed)
+    let audioCtx = null;
+    let ringInterval = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq1, freq2, durationSec) {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc1.frequency.value = freq1;
+      osc2.frequency.value = freq2;
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + durationSec);
+      osc1.connect(gain);
+      osc2.connect(gain);
+      gain.connect(ctx.destination);
+      osc1.start();
+      osc2.start();
+      osc1.stop(ctx.currentTime + durationSec);
+      osc2.stop(ctx.currentTime + durationSec);
+    }
+
+    function startRinging() {
+      stopRinging();
+      playTone(440, 480, 0.7);
+      ringInterval = setInterval(() => {
+        playTone(440, 480, 0.7);
+      }, 2000);
+    }
+
+    function stopRinging() {
+      if (ringInterval) {
+        clearInterval(ringInterval);
+        ringInterval = null;
+      }
+    }
+
+    // Check Online / Offline Status
+    function updateOnlineStatus() {
+      if (navigator.onLine) {
+        offlineOverlay.classList.add('hidden-el');
+        statusDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        statusText.textContent = 'آنلاین';
+        statusText.parentElement.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/70 border border-white text-[11px] font-bold text-emerald-600 shadow-sm';
+      } else {
+        offlineOverlay.classList.remove('hidden-el');
+        statusDot.className = 'w-2 h-2 rounded-full bg-red-500';
+        statusText.textContent = 'آفلاین';
+        statusText.parentElement.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/70 border border-white text-[11px] font-bold text-red-500 shadow-sm';
+      }
+    }
+
+    // Check Portrait Orientation Lock
+    function checkOrientation() {
+      const isLandscape = window.innerWidth > window.innerHeight;
+      if (isLandscape) {
+        landscapeOverlay.classList.remove('hidden-el');
+      } else {
+        landscapeOverlay.classList.add('hidden-el');
+      }
+    }
+
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+    window.addEventListener('resize', checkOrientation);
+    window.addEventListener('orientationchange', checkOrientation);
+
+    // Format input to keep only numbers after aryo prefix visually
+    targetIdInput.addEventListener('input', (e) => {
+      e.target.value = e.target.value.replace(/[^0-9]/g, '');
+    });
+
+    // Copy My ID
+    copyIdBtn.addEventListener('click', () => {
+      if (!myAryoId) return;
+      const tempInput = document.createElement('input');
+      tempInput.value = myAryoId;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast('شناسه شما کپی شد!');
+    });
+
+    // Generate Unique Permanent ID with Firebase Registry
+    async function ensureUniquePermanentId() {
+      const storageKey = 'aryo_tamas_permanent_id';
+      const savedId = localStorage.getItem(storageKey);
+
+      if (savedId && /^aryo\d{5,6}$/.test(savedId)) {
+        myAryoId = savedId;
+        myIdDisplay.textContent = myAryoId;
+        // Register in Firestore if not already present
+        if (db && currentUser) {
+          const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'aryo_users', myAryoId);
+          await setDoc(userRef, { uid: currentUser.uid, id: myAryoId, lastSeen: Date.now() }, { merge: true });
+        }
+        return;
+      }
+
+      // Generate a new unique numeric ID prefixed with aryo
+      let candidateId = '';
+      let isUnique = false;
+      let attempts = 0;
+
+      while (!isUnique && attempts < 10) {
+        attempts++;
+        const randomNum = Math.floor(10000 + Math.random() * 89999);
+        candidateId = `aryo${randomNum}`;
+
+        if (db && currentUser) {
+          const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'aryo_users', candidateId);
+          const snap = await getDoc(userRef);
+          if (!snap.exists()) {
+            await setDoc(userRef, {
+              uid: currentUser.uid,
+              id: candidateId,
+              createdAt: Date.now()
+            });
+            isUnique = true;
+          }
+        } else {
+          isUnique = true;
+        }
+      }
+
+      myAryoId = candidateId;
+      localStorage.setItem(storageKey, myAryoId);
+      myIdDisplay.textContent = myAryoId;
+    }
+
+    // Listen for Incoming Calls
+    function listenForIncomingCalls() {
+      if (!db || !currentUser || !myAryoId) return;
+      const callsCol = collection(db, 'artifacts', appId, 'public', 'data', 'aryo_calls');
+      const q = query(callsCol);
+
+      incomingCallsUnsub = onSnapshot(q, (snapshot) => {
+        snapshot.docChanges().forEach((change) => {
+          if (change.type === 'added') {
+            const data = change.doc.data();
+            const docId = change.doc.id;
+            // Check if call is directed to me and is fresh (within last 60s)
+            if (
+              data.calleeId === myAryoId &&
+              data.status === 'ringing' &&
+              !activeCallDocId &&
+              (Date.now() - (data.createdAt || 0) < 60000)
+            ) {
+              currentIncomingCall = { id: docId, ...data };
+              incomingCallerIdEl.textContent = data.callerId;
+              incomingModal.classList.remove('hidden-el');
+              startRinging();
+            }
+          }
+        });
+      }, (err) => {
+        console.error('Incoming call listener error:', err);
+      });
+    }
+
+    // Timer helpers
+    function startTimer() {
+      stopTimer();
+      callSeconds = 0;
+      callTimerEl.textContent = '00:00';
+      callTimerInterval = setInterval(() => {
+        callSeconds++;
+        const mins = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+        const secs = String(callSeconds % 60).padStart(2, '0');
+        callTimerEl.textContent = `${mins}:${secs}`;
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (callTimerInterval) {
+        clearInterval(callTimerInterval);
+        callTimerInterval = null;
+      }
+    }
+
+    // Get Microphone Stream
+    async function getLocalAudio() {
+      if (!localStream) {
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      }
+      return localStream;
+    }
+
+    // Cleanup Active Call
+    async function cleanupCall(notifyRemote = true) {
+      stopRinging();
+      stopTimer();
+
+      if (activeCallUnsub) {
+        activeCallUnsub();
+        activeCallUnsub = null;
+      }
+      if (iceCandidatesUnsub) {
+        iceCandidatesUnsub();
+        iceCandidatesUnsub = null;
+      }
+
+      if (notifyRemote && activeCallDocId && db) {
+        try {
+          const callRef = doc(db, 'artifacts', appId, 'public', 'data', 'aryo_calls', activeCallDocId);
+          await setDoc(callRef, { status: 'ended' }, { merge: true });
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      if (peerConnection) {
+        peerConnection.close();
+        peerConnection = null;
+      }
+      if (localStream) {
+        localStream.getTracks().forEach(t => t.stop());
+        localStream = null;
+      }
+
+      remoteAudio.srcObject = null;
+      activeCallDocId = null;
+      currentIncomingCall = null;
+      isMuted = false;
+      micOnIcon.classList.remove('hidden-el');
+      micOffIcon.classList.add('hidden-el');
+
+      incomingModal.classList.add('hidden-el');
+      activeCallModal.classList.add('hidden-el');
+    }
+
+    // Create RTCPeerConnection
+    function createPeerConnection(callDocId, isCaller) {
+      const pc = new RTCPeerConnection(rtcConfig);
+
+      pc.ontrack = (event) => {
+        if (event.streams && event.streams[0]) {
+          remoteAudio.srcObject = event.streams[0];
+        }
+      };
+
+      pc.onicecandidate = async (event) => {
+        if (event.candidate && db) {
+          const subColName = isCaller ? 'callerCandidates' : 'calleeCandidates';
+          const candCol = collection(db, 'artifacts', appId, 'public', 'data', 'aryo_calls', callDocId, subColName);
+          await addDoc(candCol, event.candidate.toJSON());
+        }
+      };
+
+      pc.onconnectionstatechange = () => {
+        if (pc.connectionState === 'connected') {
+          stopRinging();
+          callStateLabel.textContent = 'متصل شد';
+          callStateLabel.className = 'text-xs font-bold px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-700 mb-6';
+          startTimer();
+        } else if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') {
+          showToast('تماس قطع شد');
+          cleanupCall(true);
+        }
+      };
+
+      return pc;
+    }
+
+    // Start Outgoing Call
+    callBtn.addEventListener('click', async () => {
+      if (!navigator.onLine) {
+        showToast('اینترنت قطع است!');
+        return;
+      }
+      const rawNum = targetIdInput.value.trim();
+      if (!rawNum || rawNum.length < 4) {
+        showToast('لطفاً شماره شناسه مقصد را وارد کنید');
+        return;
+      }
+      const targetId = `aryo${rawNum}`;
+      if (targetId === myAryoId) {
+        showToast('نمی‌توانید با شناسه خودتان تماس بگیرید!');
+        return;
+      }
+      if (!db || !currentUser) {
+        showToast('در حال اتصال به سرور، لطفاً چند لحظه صبر کنید');
+        return;
+      }
+
+      try {
+        await getLocalAudio();
+      } catch (err) {
+        showToast('دسترسی به میکروفون داده نشد!');
+        return;
+      }
+
+      activePeerIdEl.textContent = targetId;
+      callStateLabel.textContent = 'در حال برقراری تماس...';
+      callStateLabel.className = 'text-xs font-bold px-3.5 py-1 rounded-full bg-orange-100 text-[#ff5500] mb-6';
+      callTimerEl.textContent = '00:00';
+      activeCallModal.classList.remove('hidden-el');
+      startRinging();
+
+      const callsCol = collection(db, 'artifacts', appId, 'public', 'data', 'aryo_calls');
+      const callDocRef = await addDoc(callsCol, {
+        callerId: myAryoId,
+        calleeId: targetId,
+        status: 'ringing',
+        createdAt: Date.now()
+      });
+      activeCallDocId = callDocRef.id;
+
+      peerConnection = createPeerConnection(activeCallDocId, true);
+      localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+
+      const offer = await peerConnection.createOffer();
+      await peerConnection.setLocalDescription(offer);
+
+      await setDoc(callDocRef, {
+        offer: { type: offer.type, sdp: offer.sdp }
+      }, { merge: true });
+
+      // Listen for Answer & End
+      activeCallUnsub = onSnapshot(callDocRef, async (snap) => {
+        const data = snap.data();
+        if (!data) return;
+
+        if (data.status === 'ended' || data.status === 'rejected') {
+          showToast(data.status === 'rejected' ? 'تماس رد شد' : 'تماس پایان یافت');
+          cleanupCall(false);
+          return;
+        }
+
+        if (data.answer && peerConnection && !peerConnection.currentRemoteDescription) {
+          const answerDesc = new RTCSessionDescription(data.answer);
+          await peerConnection.setRemoteDescription(answerDesc);
+        }
+      });
+
+      // Listen for Callee ICE Candidates
+      const calleeCandsCol = collection(db, 'artifacts', appId, 'public', 'data', 'aryo_calls', activeCallDocId, 'calleeCandidates');
+      iceCandidatesUnsub = onSnapshot(calleeCandsCol, (snapshot) => {
+        snapshot.docChanges().forEach((change) => {
+          if (change.type === 'added' && peerConnection) {
+            const candidate = new RTCIceCandidate(change.doc.data());
+            peerConnection.addIceCandidate(candidate).catch(() => {});
+          }
+        });
+      });
+    });
+
+    // Answer Incoming Call
+    answerCallBtn.addEventListener('click', async () => {
+      if (!currentIncomingCall) return;
+      stopRinging();
+
+      try {
+        await getLocalAudio();
+      } catch (err) {
+        showToast('دسترسی به میکروفون داده نشد!');
+        return;
+      }
+
+      const callData = currentIncomingCall;
+      activeCallDocId = callData.id;
+      incomingModal.classList.add('hidden-el');
+      activePeerIdEl.textContent = callData.callerId;
+      callStateLabel.textContent = 'در حال اتصال...';
+      callStateLabel.className = 'text-xs font-bold px-3.5 py-1 rounded-full bg-orange-100 text-[#ff5500] mb-6';
+      activeCallModal.classList.remove('hidden-el');
+
+      const callDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'aryo_calls', activeCallDocId);
+      peerConnection = createPeerConnection(activeCallDocId, false);
+      localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+
+      // Get Offer
+      const snap = await getDoc(callDocRef);
+      const latestData = snap.data();
+      if (latestData && latestData.offer) {
+        await peerConnection.setRemoteDescription(new RTCSessionDescription(latestData.offer));
+        const answer = await peerConnection.createAnswer();
+        await peerConnection.setLocalDescription(answer);
+
+        await setDoc(callDocRef, {
+          status: 'answered',
+          answer: { type: answer.type, sdp: answer.sdp }
+        }, { merge: true });
+      }
+
+      // Listen for Call End
+      activeCallUnsub = onSnapshot(callDocRef, (s) => {
+        const d = s.data();
+        if (d && d.status === 'ended') {
+          showToast('تماس پایان یافت');
+          cleanupCall(false);
+        }
+      });
+
+      // Listen for Caller ICE Candidates
+      const callerCandsCol = collection(db, 'artifacts', appId, 'public', 'data', 'aryo_calls', activeCallDocId, 'callerCandidates');
+      iceCandidatesUnsub = onSnapshot(callerCandsCol, (snapshot) => {
+        snapshot.docChanges().forEach((change) => {
+          if (change.type === 'added' && peerConnection) {
+            const candidate = new RTCIceCandidate(change.doc.data());
+            peerConnection.addIceCandidate(candidate).catch(() => {});
+          }
+        });
+      });
+    });
+
+    // Reject Incoming Call
+    rejectCallBtn.addEventListener('click', async () => {
+      stopRinging();
+      if (currentIncomingCall && db) {
+        const callRef = doc(db, 'artifacts', appId, 'public', 'data', 'aryo_calls', currentIncomingCall.id);
+        await setDoc(callRef, { status: 'rejected' }, { merge: true });
+      }
+      currentIncomingCall = null;
+      incomingModal.classList.add('hidden-el');
+    });
+
+    // End Active Call
+    endCallBtn.addEventListener('click', () => {
+      cleanupCall(true);
+      showToast('تماس پایان یافت');
+    });
+
+    // Mute / Unmute Mic
+    muteBtn.addEventListener('click', () => {
+      if (!localStream) return;
+      isMuted = !isMuted;
+      localStream.getAudioTracks().forEach(track => {
+        track.enabled = !isMuted;
+      });
+      if (isMuted) {
+        micOnIcon.classList.add('hidden-el');
+        micOffIcon.classList.remove('hidden-el');
+        showToast('میکروفون قطع شد');
+      } else {
+        micOnIcon.classList.remove('hidden-el');
+        micOffIcon.classList.add('hidden-el');
+        showToast('میکروفون وصل شد');
+      }
+    });
+
+    // App Initialization
+    async function initApp() {
+      updateOnlineStatus();
+      checkOrientation();
+
+      if (firebaseConfig) {
+        try {
+          const app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            const cred = await signInWithCustomToken(auth, __initial_auth_token);
+            currentUser = cred.user;
+          } else {
+            const cred = await signInAnonymously(auth);
+            currentUser = cred.user;
+          }
+        } catch (err) {
+          console.error('Firebase init error:', err);
+        }
+      }
+
+      await ensureUniquePermanentId();
+      listenForIncomingCalls();
+
+      // Hide Splash Screen smoothly after 2 seconds
+      setTimeout(() => {
+        splashScreen.classList.add('hide');
+      }, 1900);
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
